@@ -1,0 +1,8 @@
+es:
+  plugins:
+    world_clocks:
+      title: "Relojes Mundiales"
+      subtitle: "Hora actual en São Paulo, Brisbane y Nueva York"
+      sao_paulo: "São Paulo"
+      brisbane: "Brisbane"
+      new_york: "Nueva York"
