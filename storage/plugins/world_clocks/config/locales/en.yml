@@ -1,0 +1,8 @@
+en:
+  plugins:
+    world_clocks:
+      title: "World Clocks"
+      subtitle: "Current time in São Paulo, Brisbane and New York"
+      sao_paulo: "São Paulo"
+      brisbane: "Brisbane"
+      new_york: "New York"

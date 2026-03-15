@@ -1,0 +1,106 @@
+<div class="bg-light-palette-p5 border-2 border-neutral-150 border-light-palette-p3 rounded m-8">
+  <header class="border-b-2 border-neutral-100 flex items-center justify-between gap-2 p-4 sticky top-0 bg-light-palette-p5 z-20">
+    <div class="flex items-center gap-2">
+      <i data-lucide="clock" class="w-5 h-5 text-dark-gray-palette-p2"></i>
+      <div>
+        <h1 class="typography-title-b-lh150 text-dark-gray-palette-p1">
+          <%= t('plugins.world_clocks.title') %>
+        </h1>
+        <p class="typography-body-s-lh150 text-dark-gray-palette-p3">
+          <%= t('plugins.world_clocks.subtitle') %>
+        </p>
+      </div>
+    </div>
+  </header>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6" id="world-clocks-container">
+    <%
+      clocks = [
+        { id: 'sao-paulo', timezone: 'America/Sao_Paulo', label: t('plugins.world_clocks.sao_paulo'), flag: '🇧🇷', utc: 'UTC-3' },
+        { id: 'brisbane', timezone: 'Australia/Brisbane', label: t('plugins.world_clocks.brisbane'), flag: '🇦🇺', utc: 'UTC+10' },
+        { id: 'new-york', timezone: 'America/New_York', label: t('plugins.world_clocks.new_york'), flag: '🇺🇸', utc: 'UTC-5/4' },
+      ]
+    %>
+    <% clocks.each do |clock| %>
+      <div class="border-2 border-light-palette-p3 rounded-lg p-6 flex flex-col items-center gap-3 bg-white" id="clock-<%= clock[:id] %>">
+        <div class="text-3xl"><%= clock[:flag] %></div>
+        <h2 class="typography-title-b-lh150 text-dark-gray-palette-p1"><%= clock[:label] %></h2>
+        <span class="typography-body-s-lh150 text-dark-gray-palette-p4"><%= clock[:utc] %></span>
+        <div class="flex items-baseline gap-0.5 mt-2">
+          <span class="text-4xl font-bold text-dark-gray-palette-p1 tabular-nums"
+                id="time-<%= clock[:id] %>"
+                data-timezone="<%= clock[:timezone] %>">
+            --:--
+          </span>
+          <span class="text-xl font-medium text-dark-gray-palette-p3 tabular-nums"
+                id="seconds-<%= clock[:id] %>"
+                data-timezone="<%= clock[:timezone] %>">
+            :--
+          </span>
+        </div>
+        <p class="typography-body-r-lh150 text-dark-gray-palette-p3 text-center capitalize"
+           id="date-<%= clock[:id] %>"
+           data-timezone="<%= clock[:timezone] %>">
+          --
+        </p>
+      </div>
+    <% end %>
+  </div>
+</div>
+<script>
+  (function() {
+    var timezones = ['America/Sao_Paulo', 'Australia/Brisbane', 'America/New_York'];
+    var ids = ['sao-paulo', 'brisbane', 'new-york'];
+    var locale = document.documentElement.lang || navigator.language || 'pt-BR';
+
+    function updateClocks() {
+      var now = new Date();
+
+      for (var i = 0; i < timezones.length; i++) {
+        var tz = timezones[i];
+        var id = ids[i];
+
+        var timeEl = document.getElementById('time-' + id);
+        var secondsEl = document.getElementById('seconds-' + id);
+        var dateEl = document.getElementById('date-' + id);
+
+        if (timeEl) {
+          timeEl.textContent = now.toLocaleTimeString(locale, {
+            timeZone: tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+        }
+
+        if (secondsEl) {
+          var sec = now.toLocaleTimeString(locale, {
+            timeZone: tz,
+            second: '2-digit'
+          });
+          // Extract just the seconds portion
+          var secNum = now.toLocaleString(locale, { timeZone: tz, second: 'numeric' });
+          secondsEl.textContent = ':' + secNum.padStart(2, '0');
+        }
+
+        if (dateEl) {
+          dateEl.textContent = now.toLocaleDateString(locale, {
+            timeZone: tz,
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+      }
+    }
+
+    updateClocks();
+    var interval = setInterval(updateClocks, 1000);
+
+    // Clean up on Turbo navigation
+    document.addEventListener('turbo:before-visit', function cleanup() {
+      clearInterval(interval);
+      document.removeEventListener('turbo:before-visit', cleanup);
+    });
+  })();
+</script>
